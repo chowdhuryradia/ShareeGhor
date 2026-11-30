@@ -1,0 +1,177 @@
+.sg-account-page {
+  min-height: 100vh;
+  width: 100%;
+  background: radial-gradient(circle at top, #240709 0%, #120304 100%);
+  color: #ffffff;
+  padding: 28px 20px 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sg-account-topbar {
+  width: 100%;
+  max-width: 1180px;
+  margin-bottom: 32px;
+}
+
+.sg-account-back-btn {
+  background: rgba(255, 255, 255, 0.06);
+  color: #e6b84c;
+  border: 1px solid rgba(230, 184, 76, 0.35);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.sg-account-back-btn:hover {
+  background: #e6b84c;
+  color: #190506;
+}
+
+/* মূল প্রোফাইল কার্ড */
+.sg-account-card {
+  width: 100%;
+  max-width: 470px;
+  background-color: #190607;
+  border: 1px solid rgba(230, 184, 76, 0.32);
+  border-radius: 16px;
+  padding: 40px 34px 36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+/* গোল্ডেন সার্কেল অবতার */
+.sg-account-avatar {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f3cb64 0%, #c9962c 100%);
+  color: #1a0607;
+  font-size: 2.1rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  box-shadow: 0 8px 24px rgba(230, 184, 76, 0.25);
+}
+
+.sg-account-badge {
+  font-size: 0.76rem;
+  letter-spacing: 2.6px;
+  font-weight: 700;
+  color: #d9a83e;
+  margin-bottom: 8px;
+}
+
+.sg-account-name {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #f4cb66;
+  text-align: center;
+  margin-bottom: 26px;
+  line-height: 1.2;
+}
+
+/* ভেতরের ইনফরমেশন বক্স */
+.sg-account-details-box {
+  width: 100%;
+  background-color: #1e080a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 6px 20px;
+  margin-bottom: 24px;
+}
+
+.sg-account-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.96rem;
+}
+
+.sg-account-row:last-child {
+  border-bottom: none;
+}
+
+.sg-account-label {
+  color: #cbbab7;
+  font-weight: 400;
+}
+
+.sg-account-value {
+  color: #ffffff;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-word;
+}
+
+/* গোল্ডেন VIEW MY CART বাটন */
+.sg-account-cart-btn {
+  width: 100%;
+  background: linear-gradient(90deg, #e5b749 0%, #d4a02d 100%);
+  color: #180506;
+  border: none;
+  padding: 14px 20px;
+  border-radius: 7px;
+  font-size: 0.92rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  cursor: pointer;
+  margin-bottom: 12px;
+  transition: all 0.2s ease;
+}
+
+.sg-account-cart-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+/* লালচে বর্ডার LOGOUT বাটন */
+.sg-account-logout-btn {
+  width: 100%;
+  background-color: #24080b;
+  color: #e88a96;
+  border: 1px solid rgba(232, 138, 150, 0.45);
+  padding: 13px 20px;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sg-account-logout-btn:hover {
+  background-color: #3a0c11;
+  color: #ffffff;
+  border-color: #e88a96;
+}
+
+@media (max-width: 480px) {
+  .sg-account-card {
+    padding: 32px 20px 28px;
+  }
+
+  .sg-account-name {
+    font-size: 1.65rem;
+  }
+
+  .sg-account-details-box {
+    padding: 4px 14px;
+  }
+
+  .sg-account-row {
+    font-size: 0.88rem;
+    padding: 13px 0;
+  }
+}

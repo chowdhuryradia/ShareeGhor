@@ -1,0 +1,149 @@
+.sg-order-cart-page {
+  min-height: 100vh;
+  background: #fafafa;
+  color: #181818;
+  padding: 28px 48px 70px;
+}
+
+.sg-order-topbar {
+  max-width: 1200px;
+  margin: 0 auto 24px;
+}
+
+.sg-order-topbar button {
+  background: #ffffff;
+  color: #2b070b;
+  border: 1px solid #d1d5db;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.sg-order-topbar button:hover {
+  background: #2b070b;
+  color: #fce08b;
+}
+
+.sg-order-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 28px;
+  align-items: start;
+}
+
+.sg-order-items,
+.sg-order-summary-card {
+  background: #fff;
+  border: 1px solid #eaeaea;
+  border-radius: 10px;
+  padding: 24px;
+  color: #181818;
+}
+
+.sg-order-items h2 {
+  font-size: 1.4rem;
+  margin-bottom: 18px;
+  color: #2b070b;
+}
+
+.sg-order-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.sg-order-thumb {
+  width: 72px;
+  height: 92px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.sg-order-meta {
+  flex: 1;
+}
+
+.sg-order-meta h4 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+  color: #181818;
+}
+
+.sg-order-unit-price {
+  font-weight: 700;
+  color: #2b070b;
+}
+
+.sg-qty-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 5px;
+}
+
+.sg-qty-box button {
+  background: none;
+  color: #181818;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.sg-qty-box span {
+  padding: 0 10px;
+  font-weight: 600;
+  color: #181818;
+}
+
+.sg-trash-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.sg-order-summary-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+  color: #2b070b;
+}
+
+.sg-summary-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.15rem;
+  margin-bottom: 20px;
+  padding-top: 12px;
+  border-top: 1px solid #eee;
+  color: #181818;
+}
+
+.sg-checkout-black-btn {
+  width: 100%;
+  background: #141414;
+  color: #fff;
+  border: none;
+  padding: 14px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sg-checkout-black-btn:hover {
+  background: #2b070b;
+  color: #fce08b;
+}
+
+@media (max-width: 850px) {
+  .sg-order-layout {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,181 @@
+.sg-woven-section {
+  background-color: #fbf7f0;
+  padding: 45px 0 110px;
+  color: #2b070b;
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.sg-woven-top {
+  width: 100%;
+  max-width: 1380px;
+  margin: 0 auto 30px;
+  padding: 0 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  text-align: left;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.sg-woven-heading-box {
+  max-width: 640px;
+  text-align: left;
+  margin-left: 0;
+  margin-right: auto;
+}
+
+.sg-woven-kicker {
+  display: block;
+  font-size: 0.78rem;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: #9e6b21;
+  margin-bottom: 8px;
+}
+
+.sg-woven-title {
+  font-size: 2.65rem;
+  font-weight: 700;
+  color: #2b070b;
+  letter-spacing: -0.5px;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.sg-woven-title span {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #8a5a19;
+}
+
+.sg-woven-desc {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: #5c4b45;
+}
+
+.sg-woven-explore-btn {
+  background: transparent;
+  border: 1.5px solid #2b070b;
+  color: #2b070b;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.25s ease;
+}
+
+.sg-woven-explore-btn:hover {
+  background: #2b070b;
+  color: #fce08b;
+}
+
+/* বাঁকানো আর্ক স্লাইডার স্টেজ */
+.sg-woven-arc-stage {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  overflow: hidden;
+  padding-top: 18px;
+}
+
+.sg-woven-arc-card {
+  position: absolute;
+  top: 16px;
+  left: 0;
+  width: 264px;
+  height: 330px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: #22090c;
+  box-shadow: 0 14px 32px rgba(43, 7, 11, 0.18);
+  will-change: transform;
+  transform-origin: center bottom;
+}
+
+.sg-woven-arc-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.5s ease;
+}
+
+.sg-woven-arc-card:hover img {
+  transform: scale(1.08);
+}
+
+.sg-woven-card-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(18, 3, 5, 0.94) 0%,
+    rgba(18, 3, 5, 0.45) 48%,
+    rgba(18, 3, 5, 0.04) 100%
+  );
+  z-index: 1;
+}
+
+.sg-woven-card-content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 18px;
+  z-index: 2;
+  color: #fff;
+}
+
+.sg-woven-card-content h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fce08b;
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+
+.sg-woven-card-content p {
+  font-size: 0.8rem;
+  color: #e8dedb;
+  line-height: 1.4;
+}
+.sg-hype-fullscreen-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #18181b;
+  padding: 32px 48px 90px;
+  z-index: 9999;
+}
+
+@media (max-width: 640px) {
+  .sg-woven-top {
+    padding: 0 20px;
+  }
+
+  .sg-woven-title {
+    font-size: 2rem;
+  }
+
+  .sg-woven-arc-stage {
+    height: 360px;
+  }
+
+  .sg-woven-arc-card {
+    width: 220px;
+    height: 280px;
+  }
+}
