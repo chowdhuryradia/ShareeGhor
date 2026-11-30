@@ -1,0 +1,483 @@
+/* =========================================================================
+   স্কেচ অনুযায়ী লেআউট: Blur ব্যাকগ্রাউন্ড + বড় Sharee ফ্রেম + বড় Bridal Pic
+========================================================================= */
+.sg-bridal-layered-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 700px;
+  overflow: hidden;
+  background: #180306;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ১. একদম পেছনের ফুল-উইডথ Blur ব্যাকগ্রাউন্ড */
+.sg-bridal-outer-blur {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(22px) brightness(0.45);
+  transform: scale(1.06);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sg-bridal-outer-tint {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    circle at center,
+    rgba(24, 3, 6, 0.2) 0%,
+    rgba(14, 2, 4, 0.78) 100%
+  );
+  pointer-events: none;
+}
+
+/* ২. মাঝখানের বড় ওভারল্যাপিং স্টেজ */
+.sg-bridal-collage-stage {
+  position: relative;
+  z-index: 4;
+  width: 1120px;
+  max-width: 94vw;
+  height: 640px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* পেছনের বড় Sharee ফ্রেম (বাম ও ডান—দুই পাশেই সমানভাবে বের হয়ে থাকবে) */
+.sg-sharee-backdrop-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 88%;
+  height: 460px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid rgba(252, 224, 139, 0.35);
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7);
+  z-index: 1;
+}
+
+.sg-sharee-backdrop-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sg-sharee-card-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(18, 3, 6, 0.22) 0%,
+    rgba(18, 3, 6, 0.32) 100%
+  );
+}
+
+/* সামনে ঠিক মাঝখানে বড় Bridal Collection Pic */
+.sg-bridal-foreground-card {
+  position: relative;
+  z-index: 2;
+  margin-left: 0;
+  width: 430px;
+  height: 620px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid rgba(252, 224, 139, 0.65);
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.88);
+  background: #240509;
+  transition: transform 0.45s ease, box-shadow 0.45s ease;
+}
+
+.sg-bridal-foreground-card:hover {
+  transform: translateY(-6px) scale(1.025);
+  box-shadow: 0 34px 72px rgba(0, 0, 0, 0.92);
+}
+
+.sg-bridal-foreground-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+/* নিচে বাম কোণায় Bridal Collection লেখা */
+.sg-bridal-bottom-left-text {
+  position: absolute;
+  bottom: 54px;
+  left: 52px;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.sg-bridal-kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #fce08b;
+  text-transform: uppercase;
+}
+
+.sg-bridal-bottom-left-text h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.75rem;
+  font-weight: 500;
+  color: #ffffff;
+  line-height: 1.12;
+  margin: 0;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+}
+
+.sg-bridal-explore-link {
+  margin-top: 2px;
+  font-family: Georgia, serif;
+  font-size: 1.1rem;
+  color: #fce08b;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  transition: transform 0.25s ease;
+}
+
+.sg-bridal-bottom-left-text:hover .sg-bridal-explore-link {
+  transform: translateX(6px);
+}
+
+/* ঢেউ খেলানো বর্ডার */
+.sg-bridal-wave {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 32px;
+  line-height: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.sg-bridal-wave svg {
+  width: 100%;
+  height: 100%;
+  fill: #ffffff;
+}
+
+.sg-wave-top {
+  top: -1px;
+}
+
+.sg-wave-bottom {
+  bottom: -1px;
+}
+
+.sg-bridal-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #2b070b;
+  color: #fce08b;
+  border: 1px solid #fce08b;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  z-index: 2000;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================================
+   ছবিতে ক্লিক করলে খুলবে ফুল-স্ক্রিন ব্রাইডাল কালেকশন গ্রিড পেজ
+========================================================================= */
+.sg-bridal-fullpage {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  color: #18181b;
+  z-index: 1200;
+  overflow-y: auto;
+  padding: 26px 44px 80px;
+}
+
+.sg-bridal-fp-topbar {
+  max-width: 1420px;
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.sg-bridal-back-btn {
+  background: #2b070b;
+  color: #fce08b;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-bridal-breadcrumb {
+  font-size: 0.82rem;
+  color: #71717a;
+  letter-spacing: 0.5px;
+}
+
+.sg-bridal-breadcrumb strong {
+  color: #2b070b;
+}
+
+.sg-bridal-fp-header {
+  max-width: 1420px;
+  margin: 0 auto 26px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.sg-bridal-fp-header h1 {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+  color: #2b070b;
+}
+
+.sg-bridal-fp-header p {
+  font-size: 0.9rem;
+  color: #52525b;
+}
+
+.sg-bridal-fp-grid {
+  max-width: 1420px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 18px;
+}
+
+.sg-bridal-fp-card {
+  background: #ffffff;
+  border: 1px solid #f0f0f2;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: box-shadow 0.25s ease;
+}
+
+.sg-bridal-fp-card:hover {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+}
+
+.sg-bridal-fp-img-wrap {
+  position: relative;
+  width: 100%;
+  height: 290px;
+  background: #f4f4f5;
+  overflow: hidden;
+}
+
+.sg-bridal-fp-img-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.sg-bridal-fp-card:hover .sg-bridal-fp-img-wrap img {
+  transform: scale(1.04);
+}
+
+.sg-bridal-discount-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #d90429;
+  color: #ffffff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  z-index: 2;
+}
+
+.sg-bridal-fp-add {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(43, 7, 11, 0.92);
+  color: #fce08b;
+  border: none;
+  padding: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: all 0.25s ease;
+}
+
+.sg-bridal-fp-card:hover .sg-bridal-fp-add {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sg-bridal-fp-info {
+  padding: 12px 10px 14px;
+}
+
+.sg-bridal-fp-info h4 {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #27272a;
+  margin-bottom: 6px;
+  line-height: 1.35;
+}
+
+.sg-bridal-fp-prices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+}
+
+.sg-fp-now {
+  font-weight: 700;
+  color: #18181b;
+}
+
+.sg-fp-old {
+  color: #a1a1aa;
+  text-decoration: line-through;
+  font-size: 0.82rem;
+}
+
+.sg-bridal-empty-box {
+  max-width: 560px;
+  margin: 60px auto;
+  text-align: center;
+  padding: 40px 24px;
+  border: 1.5px dashed #d4d4d8;
+  border-radius: 14px;
+  background: #fafafa;
+}
+
+.sg-bridal-empty-box h3 {
+  font-family: Georgia, serif;
+  color: #2b070b;
+  margin-bottom: 8px;
+}
+
+.sg-bridal-empty-box p {
+  color: #52525b;
+  font-size: 0.92rem;
+}
+
+.sg-bridal-img-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #71717a;
+  font-size: 0.85rem;
+}
+
+/* =========================================================================
+   রেসপন্সিভ ব্রেকপয়েন্ট
+========================================================================= */
+@media (max-width: 1280px) {
+  .sg-bridal-fp-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .sg-bridal-collage-stage {
+    height: 520px;
+  }
+
+  .sg-sharee-backdrop-card {
+    width: 94%;
+    height: 350px;
+  }
+
+  .sg-bridal-foreground-card {
+    margin-left: 0;
+    width: 330px;
+    height: 480px;
+  }
+
+  .sg-bridal-bottom-left-text {
+    bottom: 42px;
+    left: 24px;
+  }
+
+  .sg-bridal-bottom-left-text h2 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .sg-bridal-layered-section {
+    height: 90vh;
+    min-height: 580px;
+  }
+
+  .sg-sharee-backdrop-card {
+    width: 96%;
+    height: 280px;
+    top: 44%;
+  }
+
+  .sg-bridal-foreground-card {
+    margin-left: 0;
+    width: 265px;
+    height: 390px;
+  }
+
+  .sg-bridal-bottom-left-text h2 {
+    font-size: 1.65rem;
+  }
+
+  .sg-bridal-fullpage {
+    padding: 20px 16px 60px;
+  }
+
+  .sg-bridal-fp-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .sg-bridal-fp-img-wrap {
+    height: 230px;
+  }
+
+  .sg-bridal-fp-add {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 420px) {
+  .sg-bridal-fp-grid {
+    grid-template-columns: 1fr;
+  }
+}
