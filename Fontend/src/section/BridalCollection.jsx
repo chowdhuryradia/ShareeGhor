@@ -1,8 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import './BridalCollection.css';
 
-// আপনার SareeCurtain / ওয়েব ওপেনিংয়ে ব্যবহৃত শাড়ির ছবির পাথ
+// আপনার SareeCurtain / ওয়েব ওপেনিংয়ে ব্যবহৃত শাড়ির ছবির পাথ
 const OPENING_SAREE_IMG = '/assets/images/curtain.jpg';
+
+const resolveImageUrl = (img) => {
+  if (!img) return null;
+  if (img.startsWith('http') || img.startsWith('/assets') || img.startsWith('data:')) {
+    return img;
+  }
+  return `http://localhost:5000${img.startsWith('/') ? '' : '/'}${img}`;
+};
 
 export default function BridalCollection({ onAddToCart }) {
   const [bridalItems, setBridalItems] = useState([]);
@@ -14,15 +22,21 @@ export default function BridalCollection({ onAddToCart }) {
   useEffect(() => {
     const loadBridalData = async () => {
       try {
-        const res = await fetch('http://localhost:5000/api/bridal');
+        const res = await fetch('http://localhost:5000/api/products');
         if (res.ok) {
           const data = await res.json();
-          const items = Array.isArray(data) ? data : data.products || [];
-          setBridalItems(items);
+          const allProducts = Array.isArray(data) ? data : data.products || [];
+
+          const filteredBridal = allProducts.filter((item) => {
+            const cat = (item.category || '').toLowerCase().trim();
+            return cat.includes('bridal');
+          });
+
+          setBridalItems(filteredBridal);
           return;
         }
-      } catch {
-        // ব্যাকএন্ড অফলাইন থাকলে লোকাল স্টোরেজ থেকে লোড করবে
+      } catch (err) {
+        console.error('Error loading bridal products:', err);
       }
 
       const storedItems = JSON.parse(
@@ -36,11 +50,26 @@ export default function BridalCollection({ onAddToCart }) {
     const handleStorageSync = () => loadBridalData();
     window.addEventListener('storage', handleStorageSync);
     window.addEventListener('shareeghor-bridal-updated', handleStorageSync);
+    window.addEventListener('shareeghor-category-updated', handleStorageSync);
 
     return () => {
       window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener('shareeghor-bridal-updated', handleStorageSync);
+      window.removeEventListener('shareeghor-category-updated', handleStorageSync);
     };
+  }, []);
+
+  // Footer থেকে 'Bridal Edit' বা 'The Bridal Collection' ক্লিক করলে সরাসরি ফুল-পেজ ওপেন করা
+  useEffect(() => {
+    const handleOpenBridalFromFooter = () => {
+      window.history.pushState({ page: 'bridal-collection' }, '');
+      setShowFullPage(true);
+      window.scrollTo(0, 0);
+    };
+
+    window.addEventListener('shareeghor-open-bridal', handleOpenBridalFromFooter);
+    return () =>
+      window.removeEventListener('shareeghor-open-bridal', handleOpenBridalFromFooter);
   }, []);
 
   useEffect(() => {
@@ -87,16 +116,28 @@ export default function BridalCollection({ onAddToCart }) {
 
   const handleAdd = async (e, item) => {
     e.stopPropagation();
+    const itemPayload = {
+      id: item._id || item.id,
+      productId: item._id || item.id,
+      name: item.name || item.title,
+      price: Number(item.price),
+      image: resolveImageUrl(item.image),
+    };
+
+    // Home.jsx-এর আসল কার্টে পাঠানো (লগইন না থাকলে Auth পেজে নেবে)
+    window.dispatchEvent(
+      new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
+    );
+
     if (onAddToCart) {
-      await onAddToCart({
-        id: item._id || item.id,
-        name: item.name || item.title,
-        price: Number(item.price),
-        image: item.image,
-      });
+      await onAddToCart(itemPayload);
     }
-    setToastMsg(`Added "${item.name || item.title}" to cart`);
-    setTimeout(() => setToastMsg(''), 2400);
+
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (savedUser) {
+      setToastMsg(`Added "${item.name || item.title}" to cart`);
+      setTimeout(() => setToastMsg(''), 2400);
+    }
   };
 
   const getDiscountPercent = (price, oldPrice) => {
@@ -105,7 +146,7 @@ export default function BridalCollection({ onAddToCart }) {
   };
 
   // =========================================================================
-  // ব্রাইডাল ছবিতে ক্লিক করলে খুলবে ফুল-স্ক্রিন ব্রাইডাল কালেকশন গ্রিড পেজ
+  // ব্রাইডাল ছবিতে বা ফুটারের Bridal Edit-এ ক্লিক করলে খুলবে ফুল-স্ক্রিন পেজ
   // =========================================================================
   if (showFullPage) {
     return (
@@ -143,6 +184,7 @@ export default function BridalCollection({ onAddToCart }) {
             {bridalItems.map((item, idx) => {
               const discount =
                 item.discount || getDiscountPercent(item.price, item.oldPrice);
+              const imgSrc = resolveImageUrl(item.image);
 
               return (
                 <div key={item._id || item.id || idx} className="sg-bridal-fp-card">
@@ -150,8 +192,8 @@ export default function BridalCollection({ onAddToCart }) {
                     {discount && (
                       <span className="sg-bridal-discount-badge">-{discount}%</span>
                     )}
-                    {item.image ? (
-                      <img src={item.image} alt={item.name || item.title} />
+                    {imgSrc ? (
+                      <img src={imgSrc} alt={item.name || item.title} />
                     ) : (
                       <div className="sg-bridal-img-placeholder">Bridal Photo</div>
                     )}
@@ -187,7 +229,7 @@ export default function BridalCollection({ onAddToCart }) {
   }
 
   // =========================================================================
-  // স্কেচ অনুযায়ী লেআউট: Blur ব্যাকগ্রাউন্ড + Sharee ফ্রেম + সামনে Bridal Pic
+  // স্কেচ অনুযায়ী লেআউট: Blur ব্যাকগ্রাউন্ড + Sharee ফ্রেম + সামনে Bridal Pic
   // =========================================================================
   return (
     <section className="sg-bridal-layered-section" id="bridal-collection">
@@ -210,7 +252,7 @@ export default function BridalCollection({ onAddToCart }) {
 
       {/* ২. মাঝখানের ওভারল্যাপিং কম্পোজিশন (বামে/পেছনে Sharee ফ্রেম, সামনে Bridal pic) */}
       <div className="sg-bridal-collage-stage">
-        {/* পেছনের বড় Sharee ফ্রেম */}
+        {/* পেছনের বড় Sharee ফ্রেম */}
         <div className="sg-sharee-backdrop-card">
           <img
             src={shareeBgSrc}
@@ -236,7 +278,7 @@ export default function BridalCollection({ onAddToCart }) {
         </div>
       </div>
 
-      {/* নিচে একপাশে (বাম কোণায়) Bridal Collection লেখা */}
+      {/* নিচে একপাশে (বাম কোণায়) Bridal Collection লেখা */}
       <div
         className="sg-bridal-bottom-left-text"
         onClick={openBridalPage}

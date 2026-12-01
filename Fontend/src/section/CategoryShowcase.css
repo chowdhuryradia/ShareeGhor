@@ -1,0 +1,597 @@
+/* =========================================================================
+   হোমপেজ ৪-কলাম ফুল-হাইট ক্যাটাগরি গ্রিড
+========================================================================= */
+.sg-four-cat-section {
+  width: 100%;
+  background: #ffffff;
+  padding: 6px 0;
+}
+
+.sg-four-cat-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.sg-four-cat-card {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  overflow: hidden;
+  cursor: pointer;
+  background: #1c0508;
+}
+
+.sg-four-cat-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  transition: transform 0.6s ease;
+}
+
+.sg-four-cat-card:hover img {
+  transform: scale(1.06);
+}
+
+.sg-four-cat-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.72) 0%,
+    rgba(0, 0, 0, 0.12) 45%,
+    transparent 100%
+  );
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 28px;
+}
+
+.sg-four-cat-gradient h3 {
+  color: #ffffff;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+}
+
+/* =========================================================================
+   ক্যাটাগরি পেজ, প্রোডাক্ট ডিটেইল ও চেকআউট ওভারলে
+========================================================================= */
+.sg-cat-overlay-page {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  color: #18181b;
+  z-index: 1300;
+  overflow-y: auto;
+  padding: 20px 36px 80px;
+}
+
+.sg-cat-topbar {
+  max-width: 1440px;
+  margin: 0 auto 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e4e4e7;
+}
+
+.sg-cat-back-btn {
+  background: #2b070b;
+  color: #fce08b;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-cat-crumb {
+  font-size: 0.82rem;
+  color: #71717a;
+}
+
+.sg-cat-crumb strong {
+  color: #2b070b;
+}
+
+/* কুনো ব্লার ছাড়া ফুল-স্ক্রিন বড় ও লম্বা ব্যানার */
+.sg-cat-page-banner {
+  position: relative;
+  width: 100%;
+  height: 620px;
+  margin: 0 0 28px;
+  overflow: hidden;
+  background: #240509;
+}
+
+.sg-cat-page-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.sg-cat-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.05) 0%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding-right: 8%;
+}
+
+.sg-cat-banner-overlay h2 {
+  background: #ffffff;
+  color: #18181b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 2.4rem;
+  font-weight: 700;
+  letter-spacing: 6px;
+  padding: 10px 28px;
+  margin: 0;
+}
+
+.sg-cat-page-heading {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.sg-cat-page-heading h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #18181b;
+  margin-bottom: 6px;
+}
+
+.sg-cat-page-heading p {
+  font-size: 0.9rem;
+  color: #52525b;
+}
+
+.sg-cat-toolbar {
+  max-width: 1440px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-top: 1px solid #f0f0f2;
+  border-bottom: 1px solid #f0f0f2;
+  font-size: 0.88rem;
+  color: #52525b;
+}
+
+.sg-cat-toolbar select {
+  padding: 7px 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 4px;
+  font-size: 0.86rem;
+  background-color: #ffffff;
+  color: #18181b;
+}
+
+/* ৬-কলাম প্রোডাক্ট গ্রিড */
+.sg-cat-product-grid {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+
+.sg-cat-product-card {
+  cursor: pointer;
+  background: #ffffff;
+  transition: transform 0.25s ease;
+}
+
+.sg-cat-product-card:hover {
+  transform: translateY(-3px);
+}
+
+.sg-cat-prod-img {
+  position: relative;
+  width: 100%;
+  height: 295px;
+  background: #f4f4f5;
+  overflow: hidden;
+}
+
+.sg-cat-prod-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.35s ease;
+}
+
+.sg-cat-product-card:hover .sg-cat-prod-img img {
+  transform: scale(1.04);
+}
+
+.sg-cat-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #d90429;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  z-index: 2;
+}
+
+.sg-cat-prod-info {
+  padding: 10px 2px;
+}
+
+.sg-cat-prod-info h4 {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: #27272a;
+  margin-bottom: 4px;
+  line-height: 1.35;
+}
+
+.sg-cat-prod-price {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.sg-cat-prod-price del {
+  color: #a1a1aa;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+/* =========================================================================
+   Product Detail ভিউ
+========================================================================= */
+.sg-product-detail-wrap {
+  max-width: 1180px;
+  margin: 24px auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 44px;
+}
+
+.sg-pd-gallery {
+  width: 100%;
+  height: 580px;
+  background: #f4f4f5;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.sg-pd-gallery img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.sg-pd-info h1 {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #18181b;
+  margin-bottom: 10px;
+}
+
+.sg-pd-price {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #18181b;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sg-pd-old {
+  font-size: 1rem;
+  color: #a1a1aa;
+  text-decoration: line-through;
+  font-weight: 400;
+}
+
+.sg-pd-desc {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #52525b;
+  margin-bottom: 18px;
+}
+
+.sg-pd-color {
+  margin-bottom: 20px;
+  font-size: 0.92rem;
+}
+
+.sg-pd-actions {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.sg-qty-box {
+  display: flex;
+  align-items: center;
+  border: 1px solid #d4d4d8;
+  border-radius: 4px;
+}
+
+.sg-qty-box button {
+  width: 38px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.sg-qty-box span {
+  width: 40px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.sg-pd-add-btn {
+  flex: 1;
+  background: #e64a2e;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+}
+
+.sg-pd-buy-btn {
+  width: 100%;
+  padding: 13px;
+  background: #09090b;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+
+.sg-pd-meta {
+  border-top: 1px solid #e4e4e7;
+  padding-top: 16px;
+  font-size: 0.86rem;
+  color: #52525b;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* =========================================================================
+   Checkout ভিউ
+========================================================================= */
+.sg-checkout-layout {
+  max-width: 1220px;
+  margin: 20px auto;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 32px;
+}
+
+.sg-checkout-billing,
+.sg-checkout-cart {
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  padding: 24px;
+  background: #ffffff;
+}
+
+.sg-checkout-billing h3,
+.sg-checkout-cart h3 {
+  font-size: 1.25rem;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #f0f0f2;
+}
+
+.sg-checkout-billing label {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: #111827;
+}
+
+.sg-checkout-billing input[type="text"],
+.sg-checkout-billing input[type="tel"],
+.sg-checkout-billing textarea,
+.sg-checkout-billing select {
+  width: 100%;
+  background-color: #ffffff !important;
+  color: #111827 !important;
+  border: 1px solid #cbd5e1 !important;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.sg-checkout-billing input::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+/* ব্রাউজার অটোফিল করলে যেন ব্যাকগ্রাউন্ড কালো না হয় */
+.sg-checkout-billing input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #111827 !important;
+}
+
+.sg-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.88rem;
+}
+
+.sg-radio-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+
+.sg-free-note {
+  color: #16a34a;
+  font-size: 0.82rem;
+}
+
+.sg-confirm-order-btn {
+  width: 100%;
+  padding: 12px;
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sg-cart-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e4e4e7;
+  margin-bottom: 16px;
+}
+
+.sg-cart-summary-row img {
+  width: 64px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+.sg-cart-item-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+}
+
+.sg-cart-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+}
+
+.sg-cart-totals > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.sg-grand-total {
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding-top: 10px;
+  border-top: 1px solid #e4e4e7;
+}
+
+.sg-cat-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #2b070b;
+  color: #fce08b;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  z-index: 2500;
+}
+
+/* =========================================================================
+   রেসপন্সিভ ব্রেকপয়েন্ট
+========================================================================= */
+@media (max-width: 1200px) {
+  .sg-cat-product-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 900px) {
+  .sg-four-cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sg-four-cat-card {
+    height: 360px;
+  }
+
+  .sg-cat-page-banner {
+    height: 420px;
+  }
+
+  .sg-cat-banner-overlay {
+    align-items: center;
+    padding-right: 0;
+  }
+
+  .sg-cat-banner-overlay h2 {
+    font-size: 1.7rem;
+    letter-spacing: 4px;
+  }
+
+  .sg-product-detail-wrap,
+  .sg-checkout-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .sg-cat-product-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sg-cat-overlay-page {
+    padding: 16px;
+  }
+
+  .sg-cat-page-banner {
+    height: 280px;
+  }
+
+  .sg-cat-banner-overlay h2 {
+    font-size: 1.3rem;
+    padding: 8px 18px;
+  }
+}

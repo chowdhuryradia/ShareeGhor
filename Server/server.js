@@ -10,6 +10,8 @@ import path from 'path';
 import authRoutes from './Routes/authRoutes.js';
 import cartRoutes from './Routes/cartRoutes.js';
 import productRoutes from './Routes/productRoutes.js';
+import paymentRoutes from './Routes/paymentRoutes.js';
+import adminRoutes from './Routes/adminRoutes.js';
 
 const app = express();
 
@@ -17,13 +19,16 @@ app.use(cors({
   origin: ['http://localhost:5173', 'http://localhost:5174'],
   credentials: true,
 }));
-app.use(express.json());
+app.use(express.json({ limit: '15mb' }));
+app.use(express.urlencoded({ limit: '15mb', extended: true }));
 app.use(cookieParser());
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/products', productRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/admin', adminRoutes);
 
 app.get('/', (req, res) => {
   res.send('ShareeGhor API is running...');
