@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Navbar from './Navbar';
 import SixMoods from './SixMoods';
 import WovenRemembered from './WovenRemembered';
@@ -7,6 +7,9 @@ import CategoryPage from './CategoryPage';
 import Auth from './Auth';
 import AccountPage from './AccountPage';
 import CartPage from './CartPage';
+import BlogPage from './BlogPage';
+import ContactPage from './ContactPage';
+import AboutPage from './AboutPage';
 import './Home.css';
 
 export default function Home() {
@@ -15,12 +18,11 @@ export default function Home() {
   const [redirectMessage, setRedirectMessage] = useState('');
   const [user, setUser] = useState(null);
   const [cart, setCart] = useState([]);
+  const [paymentReceipt, setPaymentReceipt] = useState(null);
 
   useEffect(() => {
-    // প্রথমবার লোড হলে ব্রাউজার হিস্ট্রিতে হোম পেজ সেট করা
     window.history.replaceState({ page: 'home', category: 'Banarasi Saree' }, '');
 
-    // ব্রাউজারের বা ফোনের Back বাটন চাপলে আগের পেজে ফেরত যাওয়া
     const handlePopState = (event) => {
       if (event.state && event.state.page) {
         setActivePage(event.state.page);
@@ -42,6 +44,51 @@ export default function Home() {
     }
 
     return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  // ShurjoPay থেকে পেমেন্ট শেষে রিডাইরেক্ট হয়ে ফিরে এলে ভেরিফাই করা
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const isVerify = params.get('sp_verify');
+    const isCancel = params.get('sp_cancel');
+    const spOrderId = params.get('order_id');
+
+    if (isVerify === 'true' && spOrderId) {
+      fetch('http://localhost:5000/api/payment/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ order_id: spOrderId }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            setPaymentReceipt({
+              status: 'success',
+              orderId: data.order?.merchantOrderId || spOrderId,
+              trxId: data.order?.bankTrxId || 'SP-VERIFIED',
+              method: data.order?.paymentMethod || 'ShurjoPay',
+              amount: data.order?.totalAmount,
+            });
+            setCart([]); // পেমেন্ট সফল হওয়ায় কার্ট খালি করা
+          } else {
+            setPaymentReceipt({
+              status: 'failed',
+              message: data.message || 'Payment could not be verified.',
+            });
+          }
+          window.history.replaceState({ page: 'home' }, '', '/');
+        })
+        .catch(() => {
+          window.history.replaceState({ page: 'home' }, '', '/');
+        });
+    } else if (isCancel === 'true') {
+      setPaymentReceipt({
+        status: 'failed',
+        message: 'Payment was cancelled.',
+      });
+      window.history.replaceState({ page: 'home' }, '', '/');
+    }
   }, []);
 
   const goToPage = (page, category = selectedCategory, message = '') => {
@@ -91,7 +138,7 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          productId: product.id,
+          productId: product.id || product.productId,
           name: product.name,
           price: product.price,
           image: product.image,
@@ -107,6 +154,44 @@ export default function Home() {
     }
     return false;
   };
+
+  // ChangeLookSection ও EditorialShowcase থেকে আসা ADD TO CART রিকোয়েস্ট রিসিভ করা
+  const latestAddToCartRef = useRef(handleAddToCart);
+  latestAddToCartRef.current = handleAddToCart;
+
+  useEffect(() => {
+    const onExternalAdd = (e) => {
+      if (e.detail) {
+        latestAddToCartRef.current(e.detail);
+      }
+    };
+    window.addEventListener('shareeghor-add-to-cart', onExternalAdd);
+    return () => window.removeEventListener('shareeghor-add-to-cart', onExternalAdd);
+  }, []);
+
+  // Footer থেকে 'Dhakai Muslin Jamdani' ক্লিক করলে CategoryPage ওপেন করা
+  useEffect(() => {
+    const onOpenCategoryPage = (e) => {
+      if (e.detail) {
+        goToPage('category', e.detail);
+      }
+    };
+    window.addEventListener('shareeghor-open-category-page', onOpenCategoryPage);
+    return () =>
+      window.removeEventListener('shareeghor-open-category-page', onOpenCategoryPage);
+  }, []);
+
+  // Navbar সার্চ ইভেন্ট লিসেনার
+  useEffect(() => {
+    const onSearchSarees = (e) => {
+      if (e.detail) {
+        goToPage('category', `Search: ${e.detail}`);
+      }
+    };
+    window.addEventListener('shareeghor-search-sarees', onSearchSarees);
+    return () =>
+      window.removeEventListener('shareeghor-search-sarees', onSearchSarees);
+  }, []);
 
   const handleUpdateQty = async (productId, action) => {
     try {
@@ -201,15 +286,122 @@ export default function Home() {
     return (
       <CartPage
         cart={cart}
+        user={user}
         onBackHome={goHome}
         onUpdateQty={handleUpdateQty}
         onRemoveItem={handleRemoveFromCart}
+        onClearCart={() => setCart([])}
       />
     );
   }
 
+  if (activePage === 'blog') {
+    return <BlogPage onBackHome={goHome} />;
+  }
+
+  if (activePage === 'contact') {
+    return <ContactPage onBackHome={goHome} />;
+  }
+
+  if (activePage === 'about') {
+    return <AboutPage onBackHome={goHome} />;
+  }
+
   return (
     <>
+      {paymentReceipt && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(20, 5, 8, 0.72)',
+            zIndex: 9999,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '20px',
+          }}
+        >
+          <div
+            style={{
+              background: '#fffaf3',
+              color: '#241215',
+              padding: '32px',
+              borderRadius: '14px',
+              maxWidth: '420px',
+              width: '100%',
+              textAlign: 'center',
+              border: '2px solid #d4af37',
+            }}
+          >
+            {paymentReceipt.status === 'success' ? (
+              <>
+                <div style={{ fontSize: '2.5rem', color: '#1fa855' }}>✔</div>
+                <h2 style={{ fontFamily: 'Georgia, serif', margin: '8px 0' }}>
+                  Payment Successful!
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: '#5c4749' }}>
+                  Thank you for shopping with ShareeGhor. Your order has been confirmed.
+                </p>
+                <div
+                  style={{
+                    background: '#f5ede3',
+                    padding: '12px',
+                    borderRadius: '8px',
+                    fontSize: '0.84rem',
+                    textAlign: 'left',
+                    margin: '14px 0',
+                  }}
+                >
+                  <div>
+                    <strong>Order ID:</strong> {paymentReceipt.orderId}
+                  </div>
+                  <div>
+                    <strong>Payment Method:</strong> {paymentReceipt.method}
+                  </div>
+                  <div>
+                    <strong>Transaction ID:</strong> {paymentReceipt.trxId}
+                  </div>
+                  {paymentReceipt.amount && (
+                    <div>
+                      <strong>Paid Amount:</strong> Tk.{' '}
+                      {Number(paymentReceipt.amount).toLocaleString()}
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <>
+                <div style={{ fontSize: '2.5rem', color: '#b91c1c' }}>✕</div>
+                <h2 style={{ fontFamily: 'Georgia, serif', margin: '8px 0' }}>
+                  Payment Incomplete
+                </h2>
+                <p style={{ fontSize: '0.9rem', color: '#5c4749' }}>
+                  {paymentReceipt.message}
+                </p>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setPaymentReceipt(null)}
+              style={{
+                background: '#4e0c18',
+                color: '#fff7eb',
+                border: 'none',
+                padding: '10px 24px',
+                borderRadius: '999px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                marginTop: '8px',
+              }}
+            >
+              Continue to ShareeGhor
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="home-hero-container" id="home">
         <img
           src="/assets/backgrounds/shop.jpg"
@@ -222,6 +414,7 @@ export default function Home() {
           user={user}
           cartCount={totalCartItems}
           onNavigate={handleNavigate}
+          onSearch={(query) => goToPage('category', `Search: ${query}`)}
         />
 
         <div className="home-center-content">
@@ -231,10 +424,11 @@ export default function Home() {
         </div>
       </div>
 
-      <SixMoods onSelectCategory={handleSelectCategory} />
+      <div id="six-moods-section">
+        <SixMoods onSelectCategory={handleSelectCategory} />
+      </div>
       <WovenRemembered onSelectCategory={handleSelectCategory} />
       <WorthTheHype onAddToCart={handleAddToCart} />
     </>
   );
 }
-   

@@ -1,143 +1,167 @@
-import React, { useState } from 'react';
-import './Auth.css';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
 
-const CATEGORIES = [
-  'Banarasi Saree',
-  'Kanchipuram Saree',
-  'Jamdani Saree',
-  'Paithani Saree',
-  'Chanderi Saree',
-  'Georgette Saree',
-];
+const CategoryPage = ({ category, onSelectProduct, onBack }) => {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-export default function UploadSareePage({ onBack, onUploadSuccess }) {
-  const [name, setName] = useState('');
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [price, setPrice] = useState('');
-  const [originalPrice, setOriginalPrice] = useState('');
-  const [imageFile, setImageFile] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  useEffect(() => {
+    const fetchProducts = async () => {
+      setLoading(true);
+      try {
+        const res = await axios.get("http://localhost:5000/api/products");
+        const allProducts = Array.isArray(res.data)
+          ? res.data
+          : res.data.products || [];
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!imageFile) {
-      setError('Please select a saree photo from your computer');
-      return;
-    }
+        const rawCategory = (category || "").trim();
 
-    setLoading(true);
-    setError('');
+        // যদি সার্চ কোয়েরি আসে (যেমন: "Search: lahenga")
+        if (rawCategory.toLowerCase().startsWith("search:")) {
+          const searchTerm = rawCategory
+            .replace(/^search:/i, "")
+            .trim()
+            .toLowerCase();
 
-    const formData = new FormData();
-    formData.append('name', name);
-    formData.append('category', category);
-    formData.append('price', price);
-    if (originalPrice) formData.append('originalPrice', originalPrice);
-    formData.append('image', imageFile);
+          const searched = allProducts.filter((item) => {
+            const name = (item.name || "").toLowerCase();
+            const cat = (item.category || "").toLowerCase();
+            const desc = (item.description || "").toLowerCase();
+            return (
+              name.includes(searchTerm) ||
+              cat.includes(searchTerm) ||
+              desc.includes(searchTerm)
+            );
+          });
+          setProducts(searched);
+        } else {
+          // সাধারণ ক্যাটাগরি ফিল্টার (Bridal, Bridal collection, Party saree, Silk, New in)
+          const cleanTarget = rawCategory
+            .toLowerCase()
+            .replace("collection", "")
+            .trim();
 
-    try {
-      const res = await fetch('http://localhost:5000/api/products/upload', {
-        method: 'POST',
-        body: formData,
-      });
+          const filtered = allProducts.filter((item) => {
+            const itemCat = (item.category || "")
+              .toLowerCase()
+              .replace("collection", "")
+              .trim();
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Upload failed');
+            if (!cleanTarget || cleanTarget === "all") return true;
 
-      onUploadSuccess(category);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+            return (
+              itemCat === cleanTarget ||
+              itemCat.includes(cleanTarget) ||
+              cleanTarget.includes(itemCat)
+            );
+          });
+          setProducts(filtered);
+        }
+      } catch (error) {
+        console.error("Error fetching products:", error);
+        setProducts([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, [category]);
 
   return (
-    <div className="sg-full-page">
-      <div className="sg-page-topbar">
-        <button type="button" className="sg-back-btn" onClick={onBack}>
-          ← Back
-        </button>
+    <div className="min-h-screen bg-[#FAF8F5] py-12 px-4 sm:px-8 lg:px-16">
+      {/* Header Section */}
+      <div className="max-w-7xl mx-auto mb-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-6">
+        <div>
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="text-sm text-stone-500 hover:text-stone-900 mb-2 inline-flex items-center gap-1 transition"
+            >
+              ← Back to Home
+            </button>
+          )}
+          <h1 className="text-3xl font-serif text-stone-900 capitalize">
+            {category || "All Sarees"}
+          </h1>
+          <p className="text-sm text-stone-500 mt-1">
+            {loading
+              ? "Loading collection..."
+              : `${products.length} ${products.length === 1 ? "item" : "items"} found`}
+          </p>
+        </div>
       </div>
 
-      <div className="sg-auth-container">
-        <div className="sg-auth-card">
-          <div className="sg-auth-header">
-            <span className="sg-auth-subtitle">ADMIN STUDIO</span>
-            <h2>Upload New Saree</h2>
+      {/* Product Grid */}
+      <div className="max-w-7xl mx-auto">
+        {loading ? (
+          <div className="text-center py-20 text-stone-500">
+            Loading sarees...
           </div>
+        ) : products.length === 0 ? (
+          <div className="text-center py-20 bg-white rounded-xl border border-stone-200">
+            <p className="text-lg text-stone-600 font-medium">
+              No products found in "{category}"
+            </p>
+            <p className="text-sm text-stone-400 mt-1">
+              Check back later or explore other collections.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+            {products.map((product) => {
+              const imageUrl = product.image?.startsWith("http")
+                ? product.image
+                : `http://localhost:5000${product.image?.startsWith("/") ? "" : "/"}${product.image}`;
 
-          {error && <div className="sg-auth-error">{error}</div>}
+              return (
+                <div
+                  key={product._id || product.id}
+                  onClick={() => onSelectProduct && onSelectProduct(product)}
+                  className="group bg-white rounded-xl overflow-hidden border border-stone-200 hover:shadow-lg transition duration-300 cursor-pointer flex flex-col"
+                >
+                  <div className="relative aspect-[3/4] overflow-hidden bg-stone-100">
+                    <img
+                      src={imageUrl}
+                      alt={product.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                    />
+                    {product.stock <= 0 && (
+                      <span className="absolute top-3 left-3 bg-red-600 text-white text-xs px-2.5 py-1 rounded">
+                        Out of Stock
+                      </span>
+                    )}
+                  </div>
 
-          <form onSubmit={handleSubmit} className="sg-auth-form">
-            <div className="sg-input-group">
-              <label>Saree Name *</label>
-              <input
-                type="text"
-                placeholder="e.g. Royal Crimson Katan Banarasi"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
+                  <div className="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                      <span className="text-xs uppercase tracking-wider text-amber-700 font-medium">
+                        {product.category}
+                      </span>
+                      <h3 className="text-lg font-medium text-stone-900 mt-1 line-clamp-1">
+                        {product.name}
+                      </h3>
+                    </div>
 
-            <div className="sg-input-group">
-              <label>Category *</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                style={{
-                  padding: '12px',
-                  background: '#0a0203',
-                  color: '#fff',
-                  border: '1px solid rgba(247, 208, 112, 0.3)',
-                  borderRadius: '6px',
-                }}
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-            </div>
-
-            <div className="sg-input-group">
-              <label>Selling Price (৳) *</label>
-              <input
-                type="number"
-                placeholder="8500"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="sg-input-group">
-              <label>Old Price (Optional)</label>
-              <input
-                type="number"
-                placeholder="10000"
-                value={originalPrice}
-                onChange={(e) => setOriginalPrice(e.target.value)}
-              />
-            </div>
-
-            <div className="sg-input-group">
-              <label>Saree Photo *</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setImageFile(e.target.files[0])}
-                required
-              />
-            </div>
-
-            <button type="submit" className="sg-auth-submit" disabled={loading}>
-              {loading ? 'UPLOADING...' : 'PUBLISH SAREE'}
-            </button>
-          </form>
-        </div>
+                    <div className="mt-4 flex items-center justify-between pt-3 border-t border-stone-100">
+                      <span className="text-lg font-semibold text-stone-900">
+                        ৳{product.price}
+                      </span>
+                      <span className="text-xs text-stone-500">
+                        {product.stock > 0
+                          ? `${product.stock} in stock`
+                          : "Sold out"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     </div>
   );
-}
+};
+
+export default CategoryPage;

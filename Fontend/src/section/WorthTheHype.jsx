@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './WorthTheHype.css';
 
-const HYPE_PRODUCTS = [
+const DEFAULT_HYPE_PRODUCTS = [
   {
     id: 'hype-1',
     title: 'Royal Crimson Katan Banarasi',
@@ -147,6 +147,7 @@ const HYPE_PRODUCTS = [
 ];
 
 export default function WorthTheHype({ onAddToCart }) {
+  const [hypeProducts, setHypeProducts] = useState(DEFAULT_HYPE_PRODUCTS);
   const [viewMode, setViewMode] = useState('section'); // 'section' | 'bestsellers' | 'details'
   const [startIndex, setStartIndex] = useState(0);
   const [selectedProduct, setSelectedProduct] = useState(null);
@@ -159,6 +160,58 @@ export default function WorthTheHype({ onAddToCart }) {
   const [selectedFabrics, setSelectedFabrics] = useState([]);
   const [selectedFinishes, setSelectedFinishes] = useState([]);
   const [sortBy, setSortBy] = useState('recommended');
+
+  useEffect(() => {
+    const loadBestSellers = async () => {
+      try {
+        const res = await fetch(
+          'http://localhost:5000/api/products?category=best-sellers'
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const items = Array.isArray(data) ? data : data.products || [];
+          if (items.length > 0) {
+            const dbHype = items.map((p) => ({
+              id: p._id,
+              productId: p._id,
+              title: p.name,
+              price: Number(p.price),
+              oldPrice: p.oldPrice ? Number(p.oldPrice) : null,
+              rating: 5.0,
+              reviewsCount: 54,
+              fabric: 'Pure Silk',
+              finish: 'Zari Woven',
+              colorName: p.color || 'Signature Edition',
+              colors: ['#6b0f1a', '#d4af37', '#1b4332'],
+              blouseOption: 'With Unstitched Blouse (0.8m)',
+              image: p.image,
+              hoverImage: p.image,
+              gallery: [p.image],
+              about:
+                p.description ||
+                `Handcrafted ${p.name} from ShareeGhor Best Sellers collection, woven with intricate traditional detailing.`,
+              details:
+                'Length: 6.3 meters (including 0.8m blouse piece) • Authentic Handloom • Dry Clean Only.',
+            }));
+            setHypeProducts([...dbHype, ...DEFAULT_HYPE_PRODUCTS]);
+            setStartIndex(0);
+          } else {
+            setHypeProducts(DEFAULT_HYPE_PRODUCTS);
+          }
+        }
+      } catch {
+        setHypeProducts(DEFAULT_HYPE_PRODUCTS);
+      }
+    };
+
+    loadBestSellers();
+    window.addEventListener('focus', loadBestSellers);
+    window.addEventListener('shareeghor-category-updated', loadBestSellers);
+    return () => {
+      window.removeEventListener('focus', loadBestSellers);
+      window.removeEventListener('shareeghor-category-updated', loadBestSellers);
+    };
+  }, []);
 
   useEffect(() => {
     const handlePop = () => {
@@ -177,17 +230,28 @@ export default function WorthTheHype({ onAddToCart }) {
 
   const handleQuickAdd = async (e, product, count = 1) => {
     e.stopPropagation();
-    if (onAddToCart) {
-      for (let i = 0; i < count; i++) {
-        await onAddToCart({
-          id: product.id,
-          name: product.title,
-          price: product.price,
-          image: product.image,
-        });
+    const prodId = product.productId || product.id;
+    const itemPayload = {
+      id: prodId,
+      productId: prodId,
+      name: product.title,
+      price: product.price,
+      image: product.image,
+    };
+
+    for (let i = 0; i < count; i++) {
+      window.dispatchEvent(
+        new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
+      );
+      if (onAddToCart) {
+        await onAddToCart(itemPayload);
       }
     }
-    triggerToast(`Added "${product.title}" to cart`);
+
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (savedUser) {
+      triggerToast(`Added "${product.title}" to cart`);
+    }
   };
 
   const openBestSellersPage = () => {
@@ -210,16 +274,16 @@ export default function WorthTheHype({ onAddToCart }) {
   };
 
   const handleSlideNext = () => {
-    setStartIndex((prev) => (prev + 1) % HYPE_PRODUCTS.length);
+    setStartIndex((prev) => (prev + 1) % hypeProducts.length);
   };
 
   const handleSlidePrev = () => {
-    setStartIndex((prev) => (prev - 1 + HYPE_PRODUCTS.length) % HYPE_PRODUCTS.length);
+    setStartIndex((prev) => (prev - 1 + hypeProducts.length) % hypeProducts.length);
   };
 
   const visibleCards = Array.from(
-    { length: 4 },
-    (_, i) => HYPE_PRODUCTS[(startIndex + i) % HYPE_PRODUCTS.length]
+    { length: Math.min(4, hypeProducts.length) },
+    (_, i) => hypeProducts[(startIndex + i) % hypeProducts.length]
   );
 
   const toggleFilter = (value, list, setList) => {
@@ -227,18 +291,20 @@ export default function WorthTheHype({ onAddToCart }) {
     else setList([...list, value]);
   };
 
-  const filteredBestSellers = HYPE_PRODUCTS.filter((item) => {
-    const fabricMatch =
-      selectedFabrics.length === 0 || selectedFabrics.includes(item.fabric);
-    const finishMatch =
-      selectedFinishes.length === 0 || selectedFinishes.includes(item.finish);
-    return fabricMatch && finishMatch;
-  }).sort((a, b) => {
-    if (sortBy === 'price-low') return a.price - b.price;
-    if (sortBy === 'price-high') return b.price - a.price;
-    if (sortBy === 'rating') return b.rating - a.rating;
-    return 0;
-  });
+  const filteredBestSellers = hypeProducts
+    .filter((item) => {
+      const fabricMatch =
+        selectedFabrics.length === 0 || selectedFabrics.includes(item.fabric);
+      const finishMatch =
+        selectedFinishes.length === 0 || selectedFinishes.includes(item.finish);
+      return fabricMatch && finishMatch;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-low') return a.price - b.price;
+      if (sortBy === 'price-high') return b.price - a.price;
+      if (sortBy === 'rating') return b.rating - a.rating;
+      return 0;
+    });
 
   // =========================================================
   // ১. আলাদা PRODUCT DETAILS ফুল-স্ক্রিন পেজ

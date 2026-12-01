@@ -1,0 +1,303 @@
+/* =========================================================================
+   Editorial Campaign Filmstrip সেকশন (ভিডিওর 0:34–0:37 অনুযায়ী)
+========================================================================= */
+.sg-editorial-section {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 640px;
+  max-height: 860px;
+  background: #140507;
+  color: #ffffff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 5% 24px;
+}
+
+/* ফুল-স্ক্রিন ব্যাকগ্রাউন্ড ছবি ও সিনেমাটিক ভিনিয়েট */
+.sg-ed-bg-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  animation: edBgFade 0.75s ease;
+}
+
+@keyframes edBgFade {
+  from {
+    opacity: 0.35;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.sg-ed-bg-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+
+.sg-ed-dark-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      circle at 60% 35%,
+      rgba(26, 5, 9, 0.28) 0%,
+      rgba(16, 3, 5, 0.84) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(12, 2, 4, 0.92) 0%,
+      rgba(12, 2, 4, 0.25) 55%,
+      rgba(12, 2, 4, 0.65) 100%
+    );
+}
+
+/* ওপরের কাউন্টার (01 / 05) */
+.sg-ed-top-counter {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+}
+
+/* মাঝের কন্টেন্ট: বামপাশে বড় সেরিফ টাইটেল + নিচে ফিল্মস্ট্রিপ */
+.sg-ed-content-stage {
+  position: relative;
+  z-index: 3;
+  max-width: 1360px;
+  width: 100%;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.sg-ed-title-block {
+  max-width: 340px;
+  margin-bottom: -24px;
+  animation: edTitleSlide 0.55s ease;
+}
+
+@keyframes edTitleSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sg-ed-main-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 3.1rem;
+  font-weight: 400;
+  line-height: 1.04;
+  color: #fff8ee;
+  margin: 0 0 10px;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
+}
+
+.sg-ed-sub-caption {
+  font-size: 0.68rem;
+  letter-spacing: 2.2px;
+  color: rgba(252, 224, 139, 0.85);
+  text-transform: uppercase;
+  margin: 0;
+}
+
+/* থাম্বনেইল ফিল্মস্ট্রিপ ও + ADD TO CART */
+.sg-ed-strip-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 28px;
+  padding-left: 26%;
+}
+
+.sg-ed-filmstrip {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.sg-ed-thumb-card {
+  position: relative;
+  width: 108px;
+  height: 125px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #1f060a;
+  overflow: hidden;
+  cursor: pointer;
+  opacity: 0.65;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sg-ed-thumb-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.sg-ed-thumb-card:hover {
+  opacity: 0.92;
+  transform: translateY(-4px);
+}
+
+/* অ্যাকটিভ থাম্বনেইল কার্ডটি বড় হয়ে ওপরে উঠে থাকবে (ছবি অনুযায়ী) */
+.sg-ed-thumb-card.active {
+  width: 148px;
+  height: 205px;
+  opacity: 1;
+  border: 1.5px solid #fce08b;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+  transform: translateY(10px);
+}
+
+.sg-ed-add-btn {
+  background: rgba(255, 255, 255, 0.95);
+  color: #18181b;
+  border: none;
+  padding: 11px 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: all 0.25s ease;
+}
+
+.sg-ed-add-btn:hover {
+  background: #fce08b;
+  color: #2b070b;
+  transform: translateY(-2px);
+}
+
+/* নিচের বার ও নেভিগেশন তীর চিহ্ন */
+.sg-ed-bottom-bar {
+  position: relative;
+  z-index: 3;
+  max-width: 1360px;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sg-ed-nav-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.sg-ed-code {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.sg-ed-arrow-btn {
+  width: 34px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.sg-ed-arrow-btn:hover {
+  background: #fce08b;
+  color: #2b070b;
+  border-color: #fce08b;
+}
+
+.sg-ed-footer-note {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.sg-ed-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #2b070b;
+  color: #fce08b;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  z-index: 2500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* =========================================================================
+   রেসপন্সিভ ব্রেকপয়েন্ট
+========================================================================= */
+@media (max-width: 1024px) {
+  .sg-ed-strip-wrapper {
+    padding-left: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 36px;
+  }
+
+  .sg-ed-title-block {
+    max-width: 100%;
+    text-align: center;
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .sg-editorial-section {
+    height: auto;
+    min-height: 580px;
+    padding: 24px 16px;
+  }
+
+  .sg-ed-main-title {
+    font-size: 2.2rem;
+  }
+
+  .sg-ed-filmstrip {
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 100%;
+    padding-bottom: 12px;
+  }
+
+  .sg-ed-thumb-card {
+    width: 66px;
+    height: 84px;
+    flex-shrink: 0;
+  }
+
+  .sg-ed-thumb-card.active {
+    width: 88px;
+    height: 122px;
+    transform: none;
+  }
+}
