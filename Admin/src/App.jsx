@@ -30,6 +30,7 @@ export default function App() {
   });
   const [products, setProducts] = useState([]);
   const [orders, setOrders] = useState([]);
+  const [users, setUsers] = useState([]);
   const [blogs, setBlogs] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [coupons, setCoupons] = useState([]);
@@ -43,10 +44,11 @@ export default function App() {
 
   const loadAllData = async () => {
     try {
-      const [dRes, pRes, oRes, bRes, eRes, cRes, mRes, blRes] = await Promise.all([
+      const [dRes, pRes, oRes, uRes, bRes, eRes, cRes, mRes, blRes] = await Promise.all([
         fetch(`${API}/dashboard`),
         fetch(`${API}/products`),
         fetch(`${API}/orders`),
+        fetch(`${API}/users`),
         fetch(`${API}/blogs`),
         fetch(`${API}/expenses`),
         fetch(`${API}/coupons`),
@@ -56,6 +58,7 @@ export default function App() {
       if (dRes.ok) setDashboard(await dRes.json());
       if (pRes.ok) setProducts(await pRes.json());
       if (oRes.ok) setOrders(await oRes.json());
+      if (uRes.ok) setUsers(await uRes.json());
       if (bRes.ok) setBlogs(await bRes.json());
       if (eRes.ok) setExpenses(await eRes.json());
       if (cRes.ok) setCoupons(await cRes.json());
@@ -69,6 +72,19 @@ export default function App() {
   useEffect(() => {
     if (token) loadAllData();
   }, [token]);
+
+  const handleDeleteUser = async (id, name) => {
+    if (!window.confirm(`Remove user "${name}"?`)) return;
+    try {
+      const res = await fetch(`${API}/users/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        notify('User removed successfully');
+        loadAllData();
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem('sg_admin_token');
@@ -87,6 +103,7 @@ export default function App() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         orderCount={orders.length}
+        userCount={users.length}
         messageCount={messages.length}
         onLogout={handleLogout}
       />
@@ -107,6 +124,73 @@ export default function App() {
             onReload={loadAllData}
             notify={notify}
           />
+        )}
+
+        {activeTab === 'users' && (
+          <div>
+            <div className="sg-page-head">
+              <h1>Registered Users ({users.length})</h1>
+              <button className="sg-btn-outline" onClick={loadAllData}>
+                ↻ Refresh Users
+              </button>
+            </div>
+
+            <div className="sg-card-box">
+              <div className="sg-card-head">
+                <h3>Customer Account List</h3>
+              </div>
+              <table className="sg-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>NAME</th>
+                    <th>EMAIL</th>
+                    <th>CART ITEMS</th>
+                    <th>JOINED DATE</th>
+                    <th>ACTION</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.length === 0 ? (
+                    <tr>
+                      <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                        No registered users found yet.
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((u, idx) => (
+                      <tr key={u._id}>
+                        <td>{idx + 1}</td>
+                        <td>
+                          <strong>{u.name}</strong>
+                        </td>
+                        <td>{u.email}</td>
+                        <td>{Array.isArray(u.cart) ? u.cart.length : 0} item(s)</td>
+                        <td>
+                          {u.createdAt
+                            ? new Date(u.createdAt).toLocaleDateString('en-GB', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })
+                            : 'N/A'}
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="sg-btn-outline"
+                            onClick={() => handleDeleteUser(u._id, u.name)}
+                          >
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
         )}
 
         {(activeTab === 'products' || activeTab === 'add-product') && (

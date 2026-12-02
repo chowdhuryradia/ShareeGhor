@@ -2,6 +2,7 @@ import express from 'express';
 import jwt from 'jsonwebtoken';
 import Order from '../Models/Order.js';
 import SareeProduct from '../Models/SareeProduct.js';
+import User from '../Models/User.js';
 import {
   Blog,
   Expense,
@@ -204,6 +205,25 @@ router.post('/blocks', async (req, res) =>
 router.delete('/blocks/:id', async (req, res) => {
   await BlockedEntity.findByIdAndDelete(req.params.id);
   res.json({ success: true });
+});
+
+// ৬. রেজিস্টার্ড ইউজার লিস্ট ও রিমুভ রাউটস
+router.get('/users', async (req, res) => {
+  try {
+    const users = await User.find().select('-password').sort({ createdAt: -1 });
+    res.json(users);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+router.delete('/users/:id', async (req, res) => {
+  try {
+    await User.findByIdAndDelete(req.params.id);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
 });
 
 export default router;

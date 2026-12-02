@@ -4,12 +4,14 @@ export default function Sidebar({
   activeTab,
   setActiveTab,
   orderCount,
+  userCount,
   messageCount,
   onLogout,
 }) {
   const menuItems = [
     { id: 'dashboard', label: '📊 Dashboard' },
     { id: 'orders', label: `🛍 Orders (${orderCount})` },
+    { id: 'users', label: `👥 Users (${userCount || 0})` },
     { id: 'products', label: '👗 Sarees / Products' },
     { id: 'add-product', label: '➕ Add New Saree' },
     { id: 'stock', label: '📦 Stock Management' },

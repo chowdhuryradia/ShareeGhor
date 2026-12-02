@@ -144,6 +144,54 @@ const STATIC_SITE_SAREES = [
   },
 ];
 
+let cachedDbItems = [];
+
+function filterCombinedProducts(dbItems, selectedCategory) {
+  const dbNames = new Set(
+    dbItems.map((item) => (item.name || '').trim().toLowerCase())
+  );
+  const uniqueStatic = STATIC_SITE_SAREES.filter(
+    (s) => !dbNames.has(s.name.trim().toLowerCase())
+  );
+  const combinedAll = [...dbItems, ...uniqueStatic];
+
+  if (selectedCategory && selectedCategory.startsWith('Search: ')) {
+    const q = selectedCategory.replace('Search: ', '').trim().toLowerCase();
+    return combinedAll.filter((p) => {
+      const inStock = p.stock === undefined || Number(p.stock) > 0;
+      const matchesNameOrCat =
+        (p.name || '').toLowerCase().includes(q) ||
+        (p.category || '').toLowerCase().includes(q);
+      return inStock && matchesNameOrCat;
+    });
+  }
+
+  if (selectedCategory) {
+    const target = selectedCategory.toLowerCase();
+    return combinedAll.filter((p) => {
+      const cat = (p.category || '').toLowerCase();
+      if (target === 'dhakai muslin jamdani') {
+        return cat === 'dhakai muslin jamdani' || cat === 'jamdani';
+      }
+      if (target === 'bridal collection') {
+        return cat === 'bridal collection' || cat === 'bridal';
+      }
+      if (target === 'best sellers') {
+        return cat === 'best sellers' || cat === 'best-sellers';
+      }
+      if (target === 'new drop 2026') {
+        return cat === 'new drop 2026' || cat === 'new-drop-2026';
+      }
+      if (target === 'shareeghor archive') {
+        return cat === 'shareeghor archive' || cat === 'shareeghor-archive';
+      }
+      return cat === target;
+    });
+  }
+
+  return combinedAll;
+}
+
 export default function CategoryPage({
   selectedCategory,
   onSelectCategory,
@@ -152,79 +200,41 @@ export default function CategoryPage({
   onOpenCart,
   cartCount,
 }) {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [products, setProducts] = useState(() =>
+    filterCombinedProducts(cachedDbItems, selectedCategory)
+  );
+  const [loading, setLoading] = useState(false);
   const [maxPrice, setMaxPrice] = useState(35000);
   const [toastMessage, setToastMessage] = useState('');
 
   useEffect(() => {
-    fetchProducts();
-    window.addEventListener('focus', fetchProducts);
-    window.addEventListener('shareeghor-category-updated', fetchProducts);
+    // ক্যাটাগরি বদলানোর সাথে সাথে ০ সেকেন্ডে বর্তমান ক্যাশ ও স্ট্যাটিক শাড়ি দেখাবে
+    const instantList = filterCombinedProducts(cachedDbItems, selectedCategory);
+    setProducts(instantList);
+
+    fetchProducts(instantList.length === 0 && cachedDbItems.length === 0);
+    window.addEventListener('focus', () => fetchProducts(false));
+    window.addEventListener('shareeghor-category-updated', () => fetchProducts(false));
     return () => {
-      window.removeEventListener('focus', fetchProducts);
-      window.removeEventListener('shareeghor-category-updated', fetchProducts);
+      window.removeEventListener('focus', () => fetchProducts(false));
+      window.removeEventListener('shareeghor-category-updated', () => fetchProducts(false));
     };
   }, [selectedCategory]);
 
-  const fetchProducts = async () => {
-    setLoading(true);
-    let dbItems = [];
+  const fetchProducts = async (showSpinner = false) => {
+    if (showSpinner) setLoading(true);
     try {
       const res = await fetch('http://localhost:5000/api/products');
       if (res.ok) {
         const data = await res.json();
-        dbItems = Array.isArray(data) ? data : data.products || [];
+        cachedDbItems = Array.isArray(data) ? data : data.products || [];
+        setProducts(filterCombinedProducts(cachedDbItems, selectedCategory));
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setLoading(false);
     }
-
-    const dbNames = new Set(
-      dbItems.map((item) => (item.name || '').trim().toLowerCase())
-    );
-    const uniqueStatic = STATIC_SITE_SAREES.filter(
-      (s) => !dbNames.has(s.name.trim().toLowerCase())
-    );
-    const combinedAll = [...dbItems, ...uniqueStatic];
-
-    if (selectedCategory && selectedCategory.startsWith('Search: ')) {
-      const q = selectedCategory.replace('Search: ', '').trim().toLowerCase();
-      const searched = combinedAll.filter((p) => {
-        const inStock = p.stock === undefined || Number(p.stock) > 0;
-        const matchesNameOrCat =
-          (p.name || '').toLowerCase().includes(q) ||
-          (p.category || '').toLowerCase().includes(q);
-        return inStock && matchesNameOrCat;
-      });
-      setProducts(searched);
-    } else if (selectedCategory) {
-      const target = selectedCategory.toLowerCase();
-      const matched = combinedAll.filter((p) => {
-        const cat = (p.category || '').toLowerCase();
-        if (target === 'dhakai muslin jamdani') {
-          return cat === 'dhakai muslin jamdani' || cat === 'jamdani';
-        }
-        if (target === 'bridal collection') {
-          return cat === 'bridal collection' || cat === 'bridal';
-        }
-        if (target === 'best sellers') {
-          return cat === 'best sellers' || cat === 'best-sellers';
-        }
-        if (target === 'new drop 2026') {
-          return cat === 'new drop 2026' || cat === 'new-drop-2026';
-        }
-        if (target === 'shareeghor archive') {
-          return cat === 'shareeghor archive' || cat === 'shareeghor-archive';
-        }
-        return cat === target;
-      });
-      setProducts(matched);
-    } else {
-      setProducts(combinedAll);
-    }
-
-    setLoading(false);
   };
 
   const handleCardAdd = async (product) => {
