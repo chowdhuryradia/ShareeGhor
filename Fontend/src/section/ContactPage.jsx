@@ -9,12 +9,41 @@ export default function ContactPage({ onBackHome }) {
     message: '',
   });
   const [sentToast, setSentToast] = useState(false);
+  const [sending, setSending] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSentToast(true);
-    setFormData({ name: '', email: '', phone: '', message: '' });
-    setTimeout(() => setSentToast(false), 3200);
+
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (!savedUser) {
+      window.dispatchEvent(
+        new CustomEvent('shareeghor-add-to-cart', {
+          detail: { redirectMessage: 'Please sign in first to send us a message.' },
+        })
+      );
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    setSending(true);
+    try {
+      const res = await fetch('http://localhost:5000/api/admin/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        setSentToast(true);
+        setFormData({ name: '', email: '', phone: '', message: '' });
+        setTimeout(() => setSentToast(false), 3200);
+      }
+    } catch (err) {
+      console.error('Failed to send message:', err);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -157,8 +186,8 @@ export default function ContactPage({ onBackHome }) {
             required
           />
 
-          <button type="submit" className="sg-extra-submit-btn">
-            Send Message
+          <button type="submit" className="sg-extra-submit-btn" disabled={sending}>
+            {sending ? 'Sending...' : 'Send Message'}
           </button>
         </form>
       </div>

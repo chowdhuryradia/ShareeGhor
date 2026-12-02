@@ -83,7 +83,7 @@
   line-height: 1.2;
 }
 
-/* ভেতরের ইনফরমেশন বক্স */
+/* information box */
 .sg-account-details-box {
   width: 100%;
   background-color: #1e080a;
@@ -119,7 +119,7 @@
   word-break: break-word;
 }
 
-/* গোল্ডেন VIEW MY CART বাটন */
+/*  VIEW MY CART btn */
 .sg-account-cart-btn {
   width: 100%;
   background: linear-gradient(90deg, #e5b749 0%, #d4a02d 100%);
@@ -140,7 +140,7 @@
   transform: translateY(-1px);
 }
 
-/* লালচে বর্ডার LOGOUT বাটন */
+/* LOGOUT btn */
 .sg-account-logout-btn {
   width: 100%;
   background-color: #24080b;

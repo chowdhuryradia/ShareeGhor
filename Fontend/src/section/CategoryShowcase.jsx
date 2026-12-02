@@ -156,6 +156,19 @@ export default function CategoryShowcase({ onAddToCart }) {
     window.scrollTo(0, 0);
   };
 
+  const redirectToLogin = (itemPayload) => {
+    setCheckoutItem(null);
+    setSelectedProduct(null);
+    setActiveCategory(null);
+    window.dispatchEvent(
+      new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
+    );
+    if (onAddToCart) {
+      onAddToCart(itemPayload);
+    }
+    window.scrollTo(0, 0);
+  };
+
   const handleAdd = async (product, quantity = 1) => {
     const prodId = product._id || product.id;
     const itemPayload = {
@@ -166,6 +179,12 @@ export default function CategoryShowcase({ onAddToCart }) {
       image: product.image,
     };
 
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (!savedUser) {
+      redirectToLogin(itemPayload);
+      return;
+    }
+
     for (let i = 0; i < quantity; i++) {
       window.dispatchEvent(
         new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
@@ -175,14 +194,23 @@ export default function CategoryShowcase({ onAddToCart }) {
       }
     }
 
-    const savedUser = localStorage.getItem('shareeghor_user');
-    if (savedUser) {
-      showToast(`Added "${product.name}" (x${quantity}) to cart`);
-    }
+    showToast(`Added "${product.name}" (x${quantity}) to cart`);
   };
 
   const handleBuyNow = (product, quantity = 1) => {
     const savedUser = JSON.parse(localStorage.getItem('shareeghor_user') || 'null');
+    if (!savedUser) {
+      const prodId = product._id || product.id;
+      redirectToLogin({
+        id: prodId,
+        productId: prodId,
+        name: product.name,
+        price: Number(product.price),
+        image: product.image,
+      });
+      return;
+    }
+
     setOrderForm((prev) => ({
       ...prev,
       name: savedUser?.name || prev.name,
@@ -195,12 +223,23 @@ export default function CategoryShowcase({ onAddToCart }) {
 
   const handleConfirmOrder = async (e) => {
     e.preventDefault();
+    const savedUser = JSON.parse(localStorage.getItem('shareeghor_user') || 'null');
+    if (!savedUser) {
+      redirectToLogin({
+        id: checkoutItem._id || checkoutItem.id,
+        productId: checkoutItem._id || checkoutItem.id,
+        name: checkoutItem.name,
+        price: Number(checkoutItem.price),
+        image: checkoutItem.image,
+      });
+      return;
+    }
+
     if (!orderForm.name || !orderForm.phone || !orderForm.address) {
       showToast('Please fill in Name, Phone Number, and Address.');
       return;
     }
 
-    const savedUser = JSON.parse(localStorage.getItem('shareeghor_user') || 'null');
     const subTotal = Number(checkoutItem.price) * checkoutItem.quantity;
     const deliveryCharge =
       subTotal >= 5000 ? 0 : orderForm.deliveryZone === 'inside' ? 80 : 150;

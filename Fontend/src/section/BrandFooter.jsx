@@ -45,7 +45,6 @@ const RANGE_ITEMS = [
 
 export default function BrandFooter() {
   const [slideIdx, setSlideIdx] = useState(0);
-  const [email, setEmail] = useState('');
   const [toastMsg, setToastMsg] = useState('');
 
   useEffect(() => {
@@ -79,21 +78,18 @@ export default function BrandFooter() {
         })
       );
     } else if (action === 'open-new-in-page') {
-      // CategoryShowcase-এর NEW IN পেজ ওপেন করবে
       window.dispatchEvent(
         new CustomEvent('shareeghor-open-showcase-cat', {
           detail: 'new-in',
         })
       );
     } else if (action === 'open-silk-page') {
-      // CategoryShowcase-এর Silk পেজ ওপেন করবে
       window.dispatchEvent(
         new CustomEvent('shareeghor-open-showcase-cat', {
           detail: 'silk',
         })
       );
     } else if (action === 'open-party-saree-page') {
-      // CategoryShowcase-এর Party Saree পেজ ওপেন করবে
       window.dispatchEvent(
         new CustomEvent('shareeghor-open-showcase-cat', {
           detail: 'party-saree',
@@ -103,16 +99,6 @@ export default function BrandFooter() {
       window.dispatchEvent(new Event('shareeghor-open-bridal'));
       scrollToSection('bridal-collection-section');
     }
-  };
-
-  const handleSubscribe = (e) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes('@')) {
-      showToast('⚠ Please enter a valid email address.');
-      return;
-    }
-    showToast(`✔ Subscribed (${email}) to ShareeGhor updates!`);
-    setEmail('');
   };
 
   const currentCard = MINI_SLIDER_IMAGES[slideIdx];
@@ -208,12 +194,12 @@ export default function BrandFooter() {
           </div>
         </div>
 
-        {/* ২. মাঝের ৫-কলাম ফুটার নেভিগেশন ও নিউজলেটার */}
+        {/* ২. মাঝের ৪-কলাম ফুটার নেভিগেশন */}
         <div className="sg-ft-middle-grid">
           <div className="sg-ft-col-brand">
             <div className="sg-ft-logo-script">SHAREEGHOR</div>
             <p>
-              Heirloom handloom sarees & bridal couture celebrating quiet luxury
+              Heirloom handloom sarees &amp; bridal couture celebrating quiet luxury
               and traditional craftsmanship.
             </p>
           </div>
@@ -301,7 +287,7 @@ export default function BrandFooter() {
                     showToast('🚚 Free delivery on orders over ৳5,000!')
                   }
                 >
-                  Shipping & Returns
+                  Shipping &amp; Returns
                 </button>
               </li>
               <li>
@@ -315,24 +301,6 @@ export default function BrandFooter() {
                 </button>
               </li>
             </ul>
-          </div>
-
-          <div className="sg-ft-col-newsletter">
-            <h4>Stay updated</h4>
-            <p>
-              Receive private previews of new handloom drops and festive edits.
-            </p>
-            <form className="sg-ft-sub-form" onSubmit={handleSubscribe}>
-              <input
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <button type="submit" className="sg-ft-pill-btn">
-                Subscribe
-              </button>
-            </form>
           </div>
         </div>
 

@@ -21,7 +21,7 @@ export default function Home() {
   const [paymentReceipt, setPaymentReceipt] = useState(null);
 
   useEffect(() => {
-    window.history.replaceState({ page: 'home', category: 'Banarasi Saree' }, '');
+    window.history.replaceState({ page: 'home', category: 'Banarasi Saree' }, '', '/');
 
     const handlePopState = (event) => {
       if (event.state && event.state.page) {
@@ -70,7 +70,7 @@ export default function Home() {
               method: data.order?.paymentMethod || 'ShurjoPay',
               amount: data.order?.totalAmount,
             });
-            setCart([]); // পেমেন্ট সফল হওয়ায় কার্ট খালি করা
+            setCart([]);
           } else {
             setPaymentReceipt({
               status: 'failed',
@@ -101,7 +101,7 @@ export default function Home() {
 
   const goHome = () => {
     setActivePage('home');
-    window.history.pushState({ page: 'home', category: selectedCategory }, '');
+    window.history.pushState({ page: 'home', category: selectedCategory }, '', '/');
   };
 
   const fetchCart = async () => {
@@ -127,7 +127,8 @@ export default function Home() {
   };
 
   const handleAddToCart = async (product) => {
-    if (!user) {
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (!user && !savedUser) {
       goToPage('auth', selectedCategory, 'Please sign in first to add sarees to your cart.');
       return false;
     }
@@ -138,7 +139,7 @@ export default function Home() {
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          productId: product.id || product.productId,
+          productId: product.id || product._id || product.productId,
           name: product.name,
           price: product.price,
           image: product.image,
@@ -148,6 +149,9 @@ export default function Home() {
         const updatedCart = await res.json();
         setCart(updatedCart);
         return true;
+      } else if (res.status === 401) {
+        goToPage('auth', selectedCategory, 'Please sign in first to add sarees to your cart.');
+        return false;
       }
     } catch (err) {
       console.error(err);
@@ -155,19 +159,27 @@ export default function Home() {
     return false;
   };
 
-  // ChangeLookSection ও EditorialShowcase থেকে আসা ADD TO CART রিকোয়েস্ট রিসিভ করা
+  // ওয়েবসাইটের যেকোনো সেকশন থেকে আসা ADD TO CART বা Contact রিকোয়েস্টে লগইন চেক
   const latestAddToCartRef = useRef(handleAddToCart);
   latestAddToCartRef.current = handleAddToCart;
 
   useEffect(() => {
     const onExternalAdd = (e) => {
-      if (e.detail) {
-        latestAddToCartRef.current(e.detail);
+      if (!e.detail) return;
+      const savedUser = localStorage.getItem('shareeghor_user');
+      if (!savedUser) {
+        goToPage(
+          'auth',
+          selectedCategory,
+          e.detail.redirectMessage || 'Please sign in first to add sarees to your cart.'
+        );
+        return;
       }
+      latestAddToCartRef.current(e.detail);
     };
     window.addEventListener('shareeghor-add-to-cart', onExternalAdd);
     return () => window.removeEventListener('shareeghor-add-to-cart', onExternalAdd);
-  }, []);
+  }, [selectedCategory]);
 
   // Footer থেকে 'Dhakai Muslin Jamdani' ক্লিক করলে CategoryPage ওপেন করা
   useEffect(() => {
@@ -235,7 +247,8 @@ export default function Home() {
     localStorage.removeItem('shareeghor_user');
     setUser(null);
     setCart([]);
-    goHome();
+    setActivePage('home');
+    window.history.replaceState({ page: 'home', category: selectedCategory }, '', '/');
   };
 
   const totalCartItems = cart.reduce((sum, item) => sum + item.quantity, 0);
