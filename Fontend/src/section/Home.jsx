@@ -133,13 +133,37 @@ export default function Home() {
       return false;
     }
 
+    const prodId = String(product.id || product._id || product.productId);
+
+    // তাৎক্ষণিক UI আপডেট (Optimistic Update)
+    setCart((prev) => {
+      const exists = prev.find((item) => String(item.productId || item._id) === prodId);
+      if (exists) {
+        return prev.map((item) =>
+          String(item.productId || item._id) === prodId
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: prodId,
+          name: product.name,
+          price: Number(product.price),
+          image: product.image,
+          quantity: 1,
+        },
+      ];
+    });
+
     try {
       const res = await fetch('http://localhost:5000/api/cart/add', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          productId: product.id || product._id || product.productId,
+          productId: prodId,
           name: product.name,
           price: product.price,
           image: product.image,
@@ -156,7 +180,7 @@ export default function Home() {
     } catch (err) {
       console.error(err);
     }
-    return false;
+    return true;
   };
 
   // ওয়েবসাইটের যেকোনো সেকশন থেকে আসা ADD TO CART বা Contact রিকোয়েস্টে লগইন চেক
@@ -206,12 +230,25 @@ export default function Home() {
   }, []);
 
   const handleUpdateQty = async (productId, action) => {
+    const targetId = String(productId);
+
+    // ক্লিক করার সাথে সাথে ০ সেকেন্ডে সংখ্যা বাড়বে/কমবে
+    setCart((prev) =>
+      prev
+        .map((item) => {
+          if (String(item.productId || item._id) !== targetId) return item;
+          const nextQty = action === 'inc' ? item.quantity + 1 : item.quantity - 1;
+          return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+        })
+        .filter(Boolean)
+    );
+
     try {
       const res = await fetch('http://localhost:5000/api/cart/quantity', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ productId, action }),
+        body: JSON.stringify({ productId: targetId, action }),
       });
       if (res.ok) {
         setCart(await res.json());
@@ -222,8 +259,15 @@ export default function Home() {
   };
 
   const handleRemoveFromCart = async (productId) => {
+    const targetId = String(productId);
+
+    // ক্লিক করার সাথে সাথে ০ সেকেন্ডে রিমুভ হবে
+    setCart((prev) =>
+      prev.filter((item) => String(item.productId || item._id) !== targetId)
+    );
+
     try {
-      const res = await fetch(`http://localhost:5000/api/cart/remove/${productId}`, {
+      const res = await fetch(`http://localhost:5000/api/cart/remove/${targetId}`, {
         method: 'DELETE',
         credentials: 'include',
       });

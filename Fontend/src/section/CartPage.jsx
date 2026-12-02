@@ -95,7 +95,10 @@ export default function CartPage({
         if (onClearCart) {
           onClearCart();
         } else {
-          cart.forEach((item) => onRemoveItem && onRemoveItem(item.productId));
+          cart.forEach((item) => {
+            const targetId = item.productId || item.id || item._id;
+            if (onRemoveItem && targetId) onRemoveItem(targetId);
+          });
         }
 
         if (data.checkout_url && selectedPayment !== 'Cash On Delivery') {
@@ -185,54 +188,57 @@ export default function CartPage({
         <div className="sg-cart-grid">
           {/* বামপাশে কার্টের শাড়িগুলোর তালিকা */}
           <div className="sg-cart-items-box">
-            {cart.map((item) => (
-              <div key={item.productId} className="sg-cart-item-row">
-                <img
-                  src={item.image}
-                  onError={(e) => {
-                    e.currentTarget.src = '/assets/images/curtain.jpg';
-                  }}
-                  alt={item.name}
-                />
+            {cart.map((item, index) => {
+              const targetId = item.productId || item.id || item._id;
+              return (
+                <div key={targetId || index} className="sg-cart-item-row">
+                  <img
+                    src={item.image}
+                    onError={(e) => {
+                      e.currentTarget.src = '/assets/images/curtain.jpg';
+                    }}
+                    alt={item.name}
+                  />
 
-                <div className="sg-cart-item-details">
-                  <h4>{item.name}</h4>
-                  <span className="sg-item-unit-price">
-                    Tk. {Number(item.price).toLocaleString()}
-                  </span>
+                  <div className="sg-cart-item-details">
+                    <h4>{item.name}</h4>
+                    <span className="sg-item-unit-price">
+                      Tk. {Number(item.price).toLocaleString()}
+                    </span>
 
-                  <div className="sg-item-controls">
-                    <div className="sg-qty-pill">
+                    <div className="sg-item-controls">
+                      <div className="sg-qty-pill">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty && onUpdateQty(targetId, 'dec')}
+                        >
+                          −
+                        </button>
+                        <span>{item.quantity}</span>
+                        <button
+                          type="button"
+                          onClick={() => onUpdateQty && onUpdateQty(targetId, 'inc')}
+                        >
+                          +
+                        </button>
+                      </div>
+
                       <button
                         type="button"
-                        onClick={() => onUpdateQty(item.productId, 'dec')}
+                        className="sg-remove-link"
+                        onClick={() => onRemoveItem && onRemoveItem(targetId)}
                       >
-                        −
-                      </button>
-                      <span>{item.quantity}</span>
-                      <button
-                        type="button"
-                        onClick={() => onUpdateQty(item.productId, 'inc')}
-                      >
-                        +
+                        Remove
                       </button>
                     </div>
+                  </div>
 
-                    <button
-                      type="button"
-                      className="sg-remove-link"
-                      onClick={() => onRemoveItem(item.productId)}
-                    >
-                      Remove
-                    </button>
+                  <div className="sg-item-subtotal">
+                    Tk. {(Number(item.price) * Number(item.quantity)).toLocaleString()}
                   </div>
                 </div>
-
-                <div className="sg-item-subtotal">
-                  Tk. {(Number(item.price) * Number(item.quantity)).toLocaleString()}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* ডানপাশে ডেলিভারি ঠিকানা ও ShurjoPay পেমেন্ট ফর্ম */}
