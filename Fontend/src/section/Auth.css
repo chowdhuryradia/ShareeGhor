@@ -109,14 +109,26 @@
   border: 1.5px solid #d6ccc2;
   border-radius: 10px;
   font-size: 0.95rem;
-  background: #ffffff;
+  background-color: #ffffff;
   color: #18181b;
+  -webkit-text-fill-color: #18181b;
+  caret-color: #2b070b;
   outline: none;
   transition: border-color 0.2s ease;
 }
 
 .sg-auth-field input:focus {
   border-color: #6b0f1a;
+}
+
+.sg-auth-field input:-webkit-autofill,
+.sg-auth-field input:-webkit-autofill:hover,
+.sg-auth-field input:-webkit-autofill:focus,
+.sg-auth-field input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #18181b !important;
+  caret-color: #2b070b !important;
+  transition: background-color 5000s ease-in-out 0s;
 }
 
 /* Country Code + Phone Input Row */
@@ -133,7 +145,7 @@
   padding: 12px 8px;
   border: 1.5px solid #d6ccc2;
   border-radius: 10px;
-  background: #ffffff;
+  background-color: #ffffff;
   color: #2b070b;
   font-size: 0.88rem;
   font-weight: 600;

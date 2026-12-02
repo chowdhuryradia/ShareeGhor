@@ -144,14 +144,6 @@ const STATIC_SITE_SAREES = [
   },
 ];
 
-const resolveImageUrl = (img) => {
-  if (!img) return '/assets/images/curtain.jpg';
-  if (img.startsWith('http') || img.startsWith('/assets') || img.startsWith('data:')) {
-    return img;
-  }
-  return `http://localhost:5000${img.startsWith('/') ? '' : '/'}${img}`;
-};
-
 export default function CategoryPage({
   selectedCategory,
   onSelectCategory,
@@ -207,14 +199,14 @@ export default function CategoryPage({
       });
       setProducts(searched);
     } else if (selectedCategory) {
-      const target = selectedCategory.toLowerCase().trim();
+      const target = selectedCategory.toLowerCase();
       const matched = combinedAll.filter((p) => {
-        const cat = (p.category || '').toLowerCase().trim();
+        const cat = (p.category || '').toLowerCase();
         if (target === 'dhakai muslin jamdani') {
           return cat === 'dhakai muslin jamdani' || cat === 'jamdani';
         }
-        if (target === 'bridal collection' || target === 'bridal') {
-          return cat === 'bridal collection' || cat === 'bridal' || cat.includes('bridal');
+        if (target === 'bridal collection') {
+          return cat === 'bridal collection' || cat === 'bridal';
         }
         if (target === 'best sellers') {
           return cat === 'best sellers' || cat === 'best-sellers';
@@ -236,25 +228,30 @@ export default function CategoryPage({
   };
 
   const handleCardAdd = async (product) => {
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (!savedUser) {
+      if (onAddToCart) {
+        await onAddToCart(product);
+      }
+      return;
+    }
+
     const prodId = product._id || product.id;
     const itemPayload = {
       id: prodId,
       productId: prodId,
       name: product.name,
       price: Number(product.price),
-      image: resolveImageUrl(product.image),
+      image: product.image,
     };
 
-    window.dispatchEvent(
-      new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
-    );
-
     if (onAddToCart) {
-      await onAddToCart(itemPayload);
+      const added = await onAddToCart(itemPayload);
+      if (added) {
+        setToastMessage('Added to cart successfully');
+        setTimeout(() => setToastMessage(''), 2500);
+      }
     }
-
-    setToastMessage('Added to cart successfully');
-    setTimeout(() => setToastMessage(''), 2500);
   };
 
   const filteredProducts = products.filter((p) => Number(p.price) <= maxPrice);
@@ -328,9 +325,9 @@ export default function CategoryPage({
               {filteredProducts.map((item) => {
                 const oldP = item.oldPrice || item.originalPrice;
                 return (
-                  <div key={item._id || item.id} className="sg-shop-card">
+                  <div key={item._id} className="sg-shop-card">
                     <div className="sg-shop-img-box">
-                      <img src={resolveImageUrl(item.image)} alt={item.name} />
+                      <img src={item.image} alt={item.name} />
                       <button
                         type="button"
                         className="sg-hover-cart-btn"

@@ -252,6 +252,30 @@
   color: #555;
 }
 
+.sg-top-cart-pill {
+  background: #4e0c18 !important;
+  color: #f7d070 !important;
+  border: 1.5px solid #d4af37 !important;
+  padding: 9px 20px !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  font-size: 0.9rem !important;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 12px rgba(78, 12, 24, 0.22);
+  transition: all 0.2s ease;
+}
+
+.sg-top-cart-pill:hover {
+  background: #6b1122 !important;
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+
+
+
 @media (max-width: 1024px) {
   .sg-shop-grid {
     grid-template-columns: repeat(2, 1fr);

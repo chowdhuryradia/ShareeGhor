@@ -124,7 +124,20 @@ export default function BridalCollection({ onAddToCart }) {
       image: resolveImageUrl(item.image),
     };
 
-    // Home.jsx-এর আসল কার্টে পাঠানো (লগইন না থাকলে Auth পেজে নেবে)
+    const savedUser = localStorage.getItem('shareeghor_user');
+    if (!savedUser) {
+      setShowFullPage(false);
+      window.dispatchEvent(
+        new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
+      );
+      if (onAddToCart) {
+        await onAddToCart(itemPayload);
+      }
+      window.scrollTo(0, 0);
+      return;
+    }
+
+    // Home.jsx-এর আসল কার্টে পাঠানো
     window.dispatchEvent(
       new CustomEvent('shareeghor-add-to-cart', { detail: itemPayload })
     );
@@ -133,11 +146,8 @@ export default function BridalCollection({ onAddToCart }) {
       await onAddToCart(itemPayload);
     }
 
-    const savedUser = localStorage.getItem('shareeghor_user');
-    if (savedUser) {
-      setToastMsg(`Added "${item.name || item.title}" to cart`);
-      setTimeout(() => setToastMsg(''), 2400);
-    }
+    setToastMsg(`Added "${item.name || item.title}" to cart`);
+    setTimeout(() => setToastMsg(''), 2400);
   };
 
   const getDiscountPercent = (price, oldPrice) => {

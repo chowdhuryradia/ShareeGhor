@@ -6,6 +6,7 @@ import CategoryShowcase from './section/CategoryShowcase';
 import ChangeLookSection from './section/ChangeLookSection';
 import EditorialShowcase from './section/EditorialShowcase';
 import BrandFooter from './section/BrandFooter';
+import ChatWidget from './components/ChatWidget';
 import './App.css';
 
 export default function App() {
@@ -18,6 +19,7 @@ export default function App() {
       <ChangeLookSection />
       <EditorialShowcase />
       <BrandFooter />
+      <ChatWidget />
     </div>
   );
 }
